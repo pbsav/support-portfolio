@@ -6,7 +6,9 @@
 
 ```bash
 cd ~/support-portfolio/ansible-linux-lab
-git pull --ff-only origin feat/ansible-linux-lab
+git fetch origin
+git switch main
+git pull --ff-only origin main
 source .venv/bin/activate
 python -m pip install --upgrade -r requirements.txt
 ansible-galaxy collection install -r requirements.yml
