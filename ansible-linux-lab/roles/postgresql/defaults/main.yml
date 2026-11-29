@@ -1,3 +1,3 @@
 ---
 postgresql_enabled: false
-postgresql_version: "{{ {'22.04': '14', '24.04': '16'}[ansible_facts.distribution_version] }}"
+postgresql_version: "{{ {'22.04': '14', '24.04': '16', '26.04': '18'}[ansible_facts.distribution_version] }}"

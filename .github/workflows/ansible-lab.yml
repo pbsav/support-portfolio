@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04]
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
         postgres: [false, true]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.os == 'ubuntu-26.04' && '3.14' || '3.12' }}
       - name: Install tools and collections
         run: |
           python -m pip install -r requirements.txt
@@ -65,6 +65,9 @@ jobs:
           ansible-galaxy collection list > artifacts/collections.txt
       - name: Converge, assert idempotency and verify
         run: bash scripts/test.sh inventories/ci/hosts.yml -e '{"postgresql_enabled":${{ matrix.postgres }}}'
+      - name: Regress password-based sudo on Ubuntu 26
+        if: matrix.os == 'ubuntu-26.04'
+        run: bash tests/sudo-password.sh
       - name: Check mode on converged VM
         run: ansible-playbook -i inventories/ci/hosts.yml playbook.yml --check --diff -e '{"postgresql_enabled":${{ matrix.postgres }}}'
       - name: Validate installed units and shell script

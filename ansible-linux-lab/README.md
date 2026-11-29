@@ -2,18 +2,18 @@
 
 Практический **учебный проект** для подготовки к стажировке системного администратора: Linux, Ansible, Nginx, PostgreSQL, systemd, диагностика и GitHub Actions. Проект не является продуктом VK Tech и не подтверждает коммерческий опыт. Он показывает подход к инфраструктуре как к коду и даёт воспроизводимые задания для самостоятельной практики.
 
-**Проверено в CI 29.11.2026:** lint и все четыре комбинации Ubuntu/PostgreSQL прошли успешно. [Результаты и границы проверки](docs/validation.md) · [CI run](https://github.com/pbsav/support-portfolio/actions/runs/46260680921) · [ветка проекта](https://github.com/pbsav/support-portfolio/tree/feat/ansible-linux-lab/ansible-linux-lab) · [черновик PR](https://github.com/pbsav/support-portfolio/pull/1).
+**Версия для Ubuntu 26.04:** Ansible core 2.20, Python 3.12–3.14, PostgreSQL 18 и выбор классического sudo до Gathering Facts. Исторический CI для версии 22.04/24.04 успешен; актуальные результаты расширенной матрицы — в [отчёте проверки](docs/validation.md). [Ветка проекта](https://github.com/pbsav/support-portfolio/tree/feat/ansible-linux-lab/ansible-linux-lab) · [черновик PR](https://github.com/pbsav/support-portfolio/pull/1).
 
 ## Архитектура
 
 ```text
-Управляющий Linux/WSL2 узел (Python 3.12, Ansible)
+Управляющий Linux/WSL2 узел (Python 3.12–3.14, Ansible)
        │ SSH с проверкой ключа хоста + sudo
        ▼
-Отдельная Ubuntu Server VM 22.04 / 24.04, systemd
+Отдельная Ubuntu Server VM 22.04 / 24.04 / 26.04, systemd
  ├─ baseline: пакеты, sysctl, опциональные SSH/UFW
  ├─ nginx: статическая страница :80 и GET /healthz
- ├─ postgresql (опция): 14 / 16, localhost:5432, peer через сокет
+ ├─ postgresql (опция): 14 / 16 / 18, localhost:5432, peer через сокет
  └─ healthcheck.timer → service (nobody) → HTTP, systemd, диск, pg_isready
                                            └─ журнал systemd, exit code
 ```
@@ -55,7 +55,7 @@ ansible-galaxy collection install -r tests/idempotency-callback.yml
 cp -r inventories/lab inventories/local
 ```
 
-Зависимости Python ограничены совместимыми сериями; коллекции закреплены. CI сохраняет фактически разрешённые версии. Для точного повторения успешного CI используйте его `python-packages.txt`. На Ubuntu 22.04 для контроллера отдельно нужен Python 3.11+; проще использовать Ubuntu 24.04 с Python 3.12. Целевой Ubuntu 22.04 работает со штатным Python 3.10.
+Зависимости Python ограничены совместимыми сериями; коллекции закреплены. CI сохраняет фактически разрешённые версии. Для точного повторения успешного CI используйте его `python-packages.txt`. Контроллер требует Python 3.12–3.14: используйте Ubuntu 24.04 или 26.04. Целевой Ubuntu 22.04 работает со штатным Python 3.10. Для контроллера на 22.04 нужен отдельный Python 3.12+.
 
 3. В `inventories/local/hosts.yml` замените `192.0.2.10` и пользователя на свои. Адрес из примера зарезервирован для документации. В `inventories/local/group_vars/all.yml` установите:
 
@@ -114,7 +114,7 @@ ansible-playbook -i inventories/local/hosts.yml playbook.yml --check --diff -K
 
 Первый `--check` на пустой машине не является установкой: пакеты, каталоги и службы ещё отсутствуют, поэтому зависимые задачи могут завершиться ошибкой. Проверяйте check mode после реального converge. Verify и инцидент требуют реальных работающих служб, их не запускают с `--check`.
 
-CI выполняет lint, syntax check, converge, второй запуск, verify, check mode, `systemd-analyze verify`, ShellCheck и контролируемый отказ Nginx. Матрица: Ubuntu 22.04/24.04 × PostgreSQL выключен/включён. Это временные GitHub-hosted VM с локальным Ansible connection; CI не обращается к вашей VM и не получает SSH-секретов. SSH/UFW в этой матрице выключены: их обязательно проверять отдельно с консольным доступом. Проверка после перезагрузки — тоже отдельный ручной этап.
+CI выполняет lint, syntax check, converge, второй запуск, verify, check mode, `systemd-analyze verify`, ShellCheck и контролируемый отказ Nginx. Матрица: Ubuntu 22.04/24.04/26.04 × PostgreSQL выключен/включён. Это временные GitHub-hosted VM с локальным Ansible connection; CI не обращается к вашей VM и не получает SSH-секретов. SSH/UFW в этой матрице выключены: их обязательно проверять отдельно с консольным доступом. Проверка после перезагрузки — тоже отдельный ручной этап.
 
 Текущий статус и границы доказательств: [docs/validation.md](docs/validation.md). Запуск workflow и его результат — разные вещи; успешность подтверждается зелёным run и логами.
 
@@ -151,3 +151,5 @@ sudo bash incident.sh
 - [Ansible: template и validate](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/template_module.html)
 - [Ansible Lint: установка](https://docs.ansible.com/projects/lint/installing/)
 - [Ansible: check mode](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_checkmode.html)
+
+Запуск и обновление существующей Ubuntu 26.04 VM: [docs/ubuntu-26.md](docs/ubuntu-26.md). На 26.04 CI использует управляющий Python 3.14; дополнительно проверяется реальная аутентификация через sudo с паролем.

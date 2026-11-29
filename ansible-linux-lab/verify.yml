@@ -2,6 +2,13 @@
 - name: Verify lab behavior without changing configuration
   hosts: lab
   become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Select compatible privilege escalation
+      ansible.builtin.import_tasks: tasks/become.yml
+
+    - name: Gather facts after selecting sudo
+      ansible.builtin.setup:
   tasks:
     - name: Validate Nginx configuration
       ansible.builtin.command: /usr/sbin/nginx -t

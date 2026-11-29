@@ -1,0 +1,15 @@
+---
+# Run before gathering facts: authentication must work before privileged setup.
+- name: Detect a compatible sudo executable without privilege escalation
+  when: ansible_become_exe is not defined
+  become: false
+  block:
+    - name: Find classic sudo or fall back to system sudo
+      ansible.builtin.shell: command -v sudo.ws || command -v sudo
+      register: lab_sudo_path
+      changed_when: false
+      check_mode: false
+
+    - name: Select detected sudo executable for this host
+      ansible.builtin.set_fact:
+        ansible_become_exe: "{{ lab_sudo_path.stdout | trim }}"
