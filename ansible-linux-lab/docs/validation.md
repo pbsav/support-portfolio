@@ -2,7 +2,7 @@
 
 ## Текущая версия: Ubuntu 22.04 / 24.04 / 26.04
 
-29 ноября 2026 года успешно завершился [CI run 46287746859](https://github.com/pbsav/support-portfolio/actions/runs/46287746859) для коммита `96fd34852671f9cddf8f3cabe5d1e4b859050317`. После него изменена только документация с результатами.
+Успешно завершился [CI run 46287746859](https://github.com/pbsav/support-portfolio/actions/runs/46287746859) для коммита `96fd34852671f9cddf8f3cabe5d1e4b859050317`. После него изменена только документация с результатами.
 
 Все шесть комбинаций Ubuntu 22.04/24.04/26.04 × PostgreSQL off/on — PASS. Соответствующие версии БД: 14, 16, 18. Пройдены ansible-lint production, синтаксис, тесты idempotency gate, применение, повторный запуск changed=0, verify, check mode, ShellCheck, проверка systemd units, обнаружение отказа Nginx и восстановление.
 
@@ -16,7 +16,7 @@
 
 Исходный ZIP из прежней беседы недоступен в текущей среде; проект собран заново. В Windows не выполнялось применение ролей к пользовательской Ubuntu VM.
 
-29 ноября 2026 года успешно выполнен [GitHub Actions run 46260680921](https://github.com/pbsav/support-portfolio/actions/runs/46260680921) для коммита `ab098a9f89fcaf8aa3fd4fa2ad7b41b710984400`. После него обновлена только документация с результатами.
+Успешно выполнен [GitHub Actions run 46260680921](https://github.com/pbsav/support-portfolio/actions/runs/46260680921) для коммита `ab098a9f89fcaf8aa3fd4fa2ad7b41b710984400`. После него обновлена только документация с результатами.
 
 | Проверка | Результат |
 |---|---|

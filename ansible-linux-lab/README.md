@@ -1,8 +1,8 @@
 # Ansible Linux Infrastructure Lab
 
-Практический **учебный проект** для подготовки к стажировке системного администратора: Linux, Ansible, Nginx, PostgreSQL, systemd, диагностика и GitHub Actions. Проект не является продуктом VK Tech и не подтверждает коммерческий опыт. Он показывает подход к инфраструктуре как к коду и даёт воспроизводимые задания для самостоятельной практики.
+Практический **учебный проект** по автоматизации Linux-инфраструктуры: Ansible, Nginx, PostgreSQL, systemd, диагностика и GitHub Actions. Он показывает подход к инфраструктуре как к коду и даёт воспроизводимые задания для самостоятельной практики.
 
-**Проверено в CI 29.11.2026:** все шесть комбинаций Ubuntu 22.04/24.04/26.04 и PostgreSQL прошли успешно. На Ubuntu 26.04 отдельно проверен sudo с настоящим паролем. Ansible core 2.20 поддерживает Python 3.12–3.14; на 26.04 используется PostgreSQL 18. [Отчёт проверки](docs/validation.md) · [CI run](https://github.com/pbsav/support-portfolio/actions/runs/46287746859) · [ветка проекта](https://github.com/pbsav/support-portfolio/tree/feat/ansible-linux-lab/ansible-linux-lab) · [черновик PR](https://github.com/pbsav/support-portfolio/pull/1).
+**Проверено в CI:** все шесть комбинаций Ubuntu 22.04/24.04/26.04 и PostgreSQL прошли успешно. На Ubuntu 26.04 отдельно проверен sudo с настоящим паролем. Ansible core 2.20 поддерживает Python 3.12–3.14; на 26.04 используется PostgreSQL 18. [Отчёт проверки](docs/validation.md) · [CI run](https://github.com/pbsav/support-portfolio/actions/runs/46287746859) · [ветка проекта](https://github.com/pbsav/support-portfolio/tree/feat/ansible-linux-lab/ansible-linux-lab) · [черновик PR](https://github.com/pbsav/support-portfolio/pull/1).
 
 **Практика на пользовательской VM:** развёртывание Ubuntu 26.04, идемпотентность без БД, обнаружение сбоя Nginx, восстановление, SQL и проверки после перезагрузки подтверждены присланным выводом терминала. Идемпотентность с включённой БД на этой VM пока не подтверждена отдельным результатом test.sh. [Отчёт о практике](docs/practice-report.md) · [Описание для портфолио и резюме](docs/portfolio.md).
 
