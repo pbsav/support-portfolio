@@ -34,7 +34,7 @@ tests/idempotency-callback.yml
 docs/{security,runbook,validation}.md
 ```
 
-В портфолио workflow расположен в `../.github/workflows/ansible-lab.yml`. В ZIP он также включён в `.github/workflows/ansible-lab.yml`, но рассчитан на расположение проекта в подпапке `ansible-linux-lab` репозитория. При создании отдельного репозитория перенесите workflow в его корень и замените в нём `working-directory`, `path` и фильтры путей на новые значения.
+В портфолио workflow расположен в `../.github/workflows/ansible-lab.yml`. ZIP сохраняет ту же структуру: корень `ansible-linux-lab-project/` содержит `.github/` и подпапку `ansible-linux-lab/`. После распаковки переходите в `ansible-linux-lab-project/ansible-linux-lab`. Если публикуете отдельный репозиторий, делайте `git init` в `ansible-linux-lab-project/`: workflow будет работать без изменения путей.
 
 ## Быстрый запуск
 

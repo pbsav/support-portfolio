@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ansible-lab-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-24.04
@@ -32,6 +36,7 @@ jobs:
           ansible-playbook --syntax-check playbook.yml
           ansible-playbook --syntax-check verify.yml
           bash -n scripts/test.sh scripts/incident.sh
+          python -m unittest discover -s tests -v
 
   integration:
     needs: lint
