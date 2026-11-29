@@ -2,6 +2,8 @@
 
 Практический **учебный проект** для подготовки к стажировке системного администратора: Linux, Ansible, Nginx, PostgreSQL, systemd, диагностика и GitHub Actions. Проект не является продуктом VK Tech и не подтверждает коммерческий опыт. Он показывает подход к инфраструктуре как к коду и даёт воспроизводимые задания для самостоятельной практики.
 
+**Проверено в CI 29.11.2026:** lint и все четыре комбинации Ubuntu/PostgreSQL прошли успешно. [Результаты и границы проверки](docs/validation.md) · [CI run](https://github.com/pbsav/support-portfolio/actions/runs/46260680921) · [ветка проекта](https://github.com/pbsav/support-portfolio/tree/feat/ansible-linux-lab/ansible-linux-lab) · [черновик PR](https://github.com/pbsav/support-portfolio/pull/1).
+
 ## Архитектура
 
 ```text
