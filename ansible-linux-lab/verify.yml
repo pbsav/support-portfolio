@@ -20,6 +20,7 @@
         that: lab_http.content | trim == 'ok'
 
     - name: Run healthcheck as unprivileged service user
+      become: true
       become_user: nobody
       ansible.builtin.command: /usr/local/bin/ansible-lab-healthcheck
       changed_when: false
@@ -33,16 +34,20 @@
           - ansible_facts.services['nginx.service'].state == 'running'
           - ansible_facts.services['nginx.service'].status == 'enabled'
 
-    - name: Require healthcheck timer to be active
-      ansible.builtin.command: /usr/bin/systemctl is-active ansible-lab-healthcheck.timer
-      changed_when: false
+    - name: Read timer status without changing state
+      ansible.builtin.systemd_service:
+        name: ansible-lab-healthcheck.timer
+      register: lab_timer
 
-    - name: Require healthcheck timer to be enabled
-      ansible.builtin.command: /usr/bin/systemctl is-enabled ansible-lab-healthcheck.timer
-      changed_when: false
+    - name: Require timer to be active and enabled
+      ansible.builtin.assert:
+        that:
+          - lab_timer.status.ActiveState == 'active'
+          - lab_timer.status.UnitFileState == 'enabled'
 
     - name: Check PostgreSQL when enabled
       when: postgresql_enabled | default(false) | bool
+      become: true
       become_user: postgres
       block:
         - name: Run SQL through local peer authentication
