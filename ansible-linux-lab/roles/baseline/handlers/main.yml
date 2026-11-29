@@ -1,0 +1,15 @@
+---
+- name: Apply lab sysctl settings
+  ansible.builtin.command: /usr/sbin/sysctl --load=/etc/sysctl.d/90-ansible-lab.conf
+  changed_when: true
+
+- name: Validate effective SSH configuration
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+  listen: Validate and reload SSH
+
+- name: Reload SSH
+  ansible.builtin.systemd_service:
+    name: ssh
+    state: reloaded
+  listen: Validate and reload SSH

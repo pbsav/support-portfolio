@@ -1,0 +1,80 @@
+---
+- name: Validate network safety inputs before any changes
+  ansible.builtin.assert:
+    that:
+      - baseline_ssh_port | int == ansible_port | default(22) | int
+      - not baseline_manage_firewall | bool or baseline_admin_cidr | length > 0
+      - not baseline_manage_firewall | bool or baseline_http_cidr | length > 0
+      - not baseline_manage_ssh | bool or baseline_key_access_confirmed | bool
+      - not baseline_manage_ssh | bool or ansible_user | default('root') != 'root'
+    fail_msg: "Confirm non-root key access and specify trusted CIDRs before enabling SSH/UFW management."
+
+- name: Install baseline packages
+  ansible.builtin.apt:
+    name: "{{ baseline_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install conservative kernel hardening settings
+  ansible.builtin.copy:
+    dest: /etc/sysctl.d/90-ansible-lab.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      kernel.kptr_restrict = 2
+      kernel.dmesg_restrict = 1
+      fs.protected_hardlinks = 1
+      fs.protected_symlinks = 1
+  notify: Apply lab sysctl settings
+
+- name: Configure SSH key-only access when explicitly requested
+  when: baseline_manage_ssh | bool
+  block:
+    - name: Install SSH policy
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/00-ansible-lab.conf
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          PermitRootLogin no
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PubkeyAuthentication yes
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Validate and reload SSH
+
+- name: Configure firewall when explicitly requested
+  when: baseline_manage_firewall | bool
+  block:
+    - name: Allow SSH from trusted management network before enabling firewall
+      community.general.ufw:
+        rule: allow
+        port: "{{ baseline_ssh_port | string }}"
+        proto: tcp
+        from_ip: "{{ baseline_admin_cidr }}"
+        comment: Ansible lab management
+
+    - name: Allow HTTP from lab client network
+      community.general.ufw:
+        rule: allow
+        port: "80"
+        proto: tcp
+        from_ip: "{{ baseline_http_cidr }}"
+        comment: Ansible lab web
+
+    - name: Deny other incoming connections
+      community.general.ufw:
+        direction: incoming
+        policy: deny
+
+    - name: Allow outgoing connections
+      community.general.ufw:
+        direction: outgoing
+        policy: allow
+
+    - name: Enable firewall after installing allow rules
+      community.general.ufw:
+        state: enabled

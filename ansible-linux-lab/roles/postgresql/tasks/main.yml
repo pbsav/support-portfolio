@@ -1,0 +1,24 @@
+---
+- name: Install distribution PostgreSQL server
+  ansible.builtin.apt:
+    name:
+      - "postgresql-{{ postgresql_version }}"
+      - "postgresql-client-{{ postgresql_version }}"
+      - acl
+    state: present
+
+- name: Restrict PostgreSQL to local connections
+  ansible.builtin.template:
+    src: lab.conf.j2
+    dest: "/etc/postgresql/{{ postgresql_version }}/main/conf.d/99-ansible-lab.conf"
+    owner: postgres
+    group: postgres
+    mode: "0640"
+    backup: true
+  notify: Restart PostgreSQL cluster
+
+- name: Enable and start PostgreSQL cluster
+  ansible.builtin.systemd_service:
+    name: "postgresql@{{ postgresql_version }}-main"
+    enabled: true
+    state: started

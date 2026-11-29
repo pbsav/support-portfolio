@@ -1,0 +1,29 @@
+# Managed by Ansible. This lab owns the entire Nginx configuration.
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+include /etc/nginx/modules-enabled/*.conf;
+events { worker_connections 512; }
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    server_tokens off;
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log warn;
+    sendfile on;
+    server {
+        listen 80 default_server;
+        listen [::]:80 default_server;
+        server_name _;
+        root /var/www/ansible-lab;
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options DENY always;
+        location = /healthz {
+            default_type text/plain;
+            return 200 "ok\n";
+        }
+        location / {
+            try_files $uri $uri/ =404;
+        }
+    }
+}

@@ -1,0 +1,23 @@
+---
+- name: Configure dedicated Ubuntu lab hosts
+  hosts: lab
+  become: true
+  serial: 1
+  pre_tasks:
+    - name: Require a dedicated supported VM and explicit consent
+      ansible.builtin.assert:
+        that:
+          - lab_confirm_dedicated_host | default(false) | bool
+          - ansible_facts.distribution == 'Ubuntu'
+          - ansible_facts.distribution_version in ['22.04', '24.04']
+          - ansible_facts.service_mgr == 'systemd'
+        fail_msg: "Use a dedicated Ubuntu 22.04/24.04 VM with systemd; set lab_confirm_dedicated_host=true."
+  roles:
+    - role: baseline
+    - role: nginx
+    - role: postgresql
+      when: postgresql_enabled | default(false) | bool
+    - role: healthcheck
+  post_tasks:
+    - name: Apply pending handlers before verification
+      ansible.builtin.meta: flush_handlers

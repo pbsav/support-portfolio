@@ -1,0 +1,7 @@
+---
+# Documentation-only address; copy this inventory to inventories/local.
+ansible_python_interpreter: /usr/bin/python3
+lab_confirm_dedicated_host: false
+postgresql_enabled: false
+baseline_manage_firewall: false
+baseline_manage_ssh: false

@@ -1,0 +1,82 @@
+name: Ansible Linux Lab
+on:
+  push:
+    branches: [main, 'feat/ansible-linux-lab*']
+    paths: ['ansible-linux-lab/**', '.github/workflows/ansible-lab.yml']
+  pull_request:
+    paths: ['ansible-linux-lab/**', '.github/workflows/ansible-lab.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ansible-linux-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools and collections
+        run: |
+          python -m pip install -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml
+      - name: Lint and syntax checks
+        run: |
+          ansible-lint
+          ansible-inventory -i inventories/lab/hosts.yml --graph
+          ansible-playbook --syntax-check playbook.yml
+          ansible-playbook --syntax-check verify.yml
+          bash -n scripts/test.sh scripts/incident.sh
+
+  integration:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+        postgres: [false, true]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ansible-linux-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools and collections
+        run: |
+          python -m pip install -r requirements.txt
+          ansible-galaxy collection install -r requirements.yml
+          ansible-galaxy collection install -r tests/idempotency-callback.yml
+          mkdir -p artifacts
+          python -m pip freeze > artifacts/python-packages.txt
+          ansible-galaxy collection list > artifacts/collections.txt
+      - name: Converge, assert idempotency and verify
+        run: bash scripts/test.sh inventories/ci/hosts.yml -e '{"postgresql_enabled":${{ matrix.postgres }}}'
+      - name: Check mode on converged VM
+        run: ansible-playbook -i inventories/ci/hosts.yml playbook.yml --check --diff -e '{"postgresql_enabled":${{ matrix.postgres }}}'
+      - name: Validate installed units and shell script
+        run: |
+          sudo systemd-analyze verify /etc/systemd/system/ansible-lab-healthcheck.service /etc/systemd/system/ansible-lab-healthcheck.timer
+          shellcheck /usr/local/bin/ansible-lab-healthcheck scripts/test.sh scripts/incident.sh
+          sudo systemctl start ansible-lab-healthcheck.service
+      - name: Detect outage and verify recovery
+        run: sudo bash scripts/incident.sh
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          sudo journalctl -u nginx -u ansible-lab-healthcheck.service --no-pager > artifacts/journal.log
+          sudo ss -lntp > artifacts/listeners.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-${{ matrix.os }}-postgres-${{ matrix.postgres }}
+          path: ansible-linux-lab/artifacts/
+          retention-days: 7
