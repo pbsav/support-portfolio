@@ -1,0 +1,103 @@
+---
+- name: Verify lab behavior without changing configuration
+  hosts: lab
+  become: true
+  gather_facts: false
+  pre_tasks:
+    - name: Select compatible privilege escalation
+      ansible.builtin.import_tasks: tasks/become.yml
+
+    - name: Gather facts after selecting sudo
+      ansible.builtin.setup:
+  tasks:
+    - name: Validate Nginx configuration
+      ansible.builtin.command: /usr/sbin/nginx -t
+      changed_when: false
+
+    - name: Check local HTTP endpoint
+      ansible.builtin.uri:
+        url: http://127.0.0.1/healthz
+        use_proxy: false
+        return_content: true
+        status_code: 200
+      register: lab_http
+
+    - name: Require expected health response
+      ansible.builtin.assert:
+        that: lab_http.content | trim == 'ok'
+
+    - name: Run healthcheck as unprivileged service user
+      become: true
+      become_user: nobody
+      ansible.builtin.command: /usr/local/bin/ansible-lab-healthcheck
+      changed_when: false
+
+    - name: Read service state
+      ansible.builtin.service_facts:
+
+    - name: Require Nginx to be running and enabled
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services['nginx.service'].state == 'running'
+          - ansible_facts.services['nginx.service'].status == 'enabled'
+
+    - name: Read timer status without changing state
+      ansible.builtin.systemd_service:
+        name: ansible-lab-healthcheck.timer
+      register: lab_timer
+
+    - name: Require timer to be active and enabled
+      ansible.builtin.assert:
+        that:
+          - lab_timer.status.ActiveState == 'active'
+          - lab_timer.status.UnitFileState == 'enabled'
+
+    - name: Check PostgreSQL when enabled
+      when: postgresql_enabled | default(false) | bool
+      become: true
+      become_user: postgres
+      block:
+        - name: Run SQL through local peer authentication
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/psql
+              - --no-psqlrc
+              - --tuples-only
+              - --no-align
+              - --set=ON_ERROR_STOP=1
+              - --command=SELECT 1;
+          register: lab_sql
+          changed_when: false
+
+        - name: Read PostgreSQL listener configuration
+          ansible.builtin.command:
+            argv:
+              - /usr/bin/psql
+              - --no-psqlrc
+              - --tuples-only
+              - --no-align
+              - --set=ON_ERROR_STOP=1
+              - --command=SHOW listen_addresses;
+          register: lab_pg_listen
+          changed_when: false
+
+        - name: Require SQL success and localhost binding
+          ansible.builtin.assert:
+            that:
+              - lab_sql.stdout | trim == '1'
+              - lab_pg_listen.stdout | trim == 'localhost'
+
+    - name: Verify effective SSH policy when managed
+      when: baseline_manage_ssh | default(false) | bool
+      block:
+        - name: Read effective SSH policy
+          ansible.builtin.command: /usr/sbin/sshd -T
+          register: lab_sshd
+          changed_when: false
+
+        - name: Require root and password logins to be disabled
+          ansible.builtin.assert:
+            that:
+              - "'permitrootlogin no' in lab_sshd.stdout_lines"
+              - "'passwordauthentication no' in lab_sshd.stdout_lines"
+              - "'kbdinteractiveauthentication no' in lab_sshd.stdout_lines"

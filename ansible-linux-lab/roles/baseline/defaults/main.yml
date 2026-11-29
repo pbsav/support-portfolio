@@ -1,0 +1,13 @@
+---
+baseline_manage_firewall: false
+baseline_manage_ssh: false
+baseline_ssh_port: 22
+baseline_admin_cidr: ""
+baseline_http_cidr: ""
+baseline_key_access_confirmed: false
+baseline_packages:
+  - acl
+  - ca-certificates
+  - curl
+  - python3-apt
+  - ufw

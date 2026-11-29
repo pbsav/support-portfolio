@@ -1,0 +1,3 @@
+# Bounded minor series; CI records the resolved versions.
+ansible-core>=2.20,<2.21
+ansible-lint>=26,<27

@@ -1,0 +1,36 @@
+---
+- name: Validate disk usage threshold
+  ansible.builtin.assert:
+    that:
+      - healthcheck_disk_used_limit | int >= 1
+      - healthcheck_disk_used_limit | int <= 100
+
+- name: Install local healthcheck
+  ansible.builtin.template:
+    src: healthcheck.sh.j2
+    dest: /usr/local/bin/ansible-lab-healthcheck
+    owner: root
+    group: root
+    mode: "0755"
+    validate: /bin/bash -n %s
+
+- name: Install healthcheck systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - ansible-lab-healthcheck.service
+    - ansible-lab-healthcheck.timer
+  notify: Reload healthcheck units
+
+- name: Apply unit changes before enabling timer
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start healthcheck timer
+  ansible.builtin.systemd_service:
+    name: ansible-lab-healthcheck.timer
+    enabled: true
+    state: started

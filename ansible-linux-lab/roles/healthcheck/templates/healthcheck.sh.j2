@@ -1,0 +1,14 @@
+#!/bin/bash
+# Managed by Ansible. Read-only checks; never restarts services.
+set -euo pipefail
+fail() { echo "FAIL: $*" >&2; exit 1; }
+/usr/bin/systemctl is-active --quiet nginx || fail "nginx inactive"
+response=$(/usr/bin/curl --noproxy '*' --fail --silent --show-error --max-time 5 http://127.0.0.1/healthz) || fail "HTTP unavailable"
+[[ "$response" == "ok" ]] || fail "unexpected HTTP response"
+used=$(/usr/bin/df -P / | /usr/bin/awk 'NR==2 {gsub(/%/, "", $5); print $5}')
+[[ "$used" =~ ^[0-9]+$ ]] || fail "invalid disk metric"
+(( used < {{ healthcheck_disk_used_limit | int }} )) || fail "disk used ${used}%"
+{% if postgresql_enabled | default(false) | bool %}
+/usr/bin/pg_isready -h 127.0.0.1 -p 5432 -t 5 >/dev/null || fail "PostgreSQL unavailable"
+{% endif %}
+echo "OK: nginx HTTP disk{% if postgresql_enabled | default(false) | bool %} PostgreSQL{% endif %}"

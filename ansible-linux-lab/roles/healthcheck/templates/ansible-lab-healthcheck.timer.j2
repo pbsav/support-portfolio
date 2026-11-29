@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Ansible lab healthcheck every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+AccuracySec=5s
+Unit=ansible-lab-healthcheck.service
+
+[Install]
+WantedBy=timers.target

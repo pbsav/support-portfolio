@@ -1,0 +1,9 @@
+.venv/
+.ansible/
+*.retry
+__pycache__/
+inventories/local/
+*.vault-pass
+*.key
+*.pem
+artifacts/

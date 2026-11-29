@@ -1,0 +1,2 @@
+---
+healthcheck_disk_used_limit: 90
