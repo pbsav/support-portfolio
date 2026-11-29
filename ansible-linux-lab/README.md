@@ -2,7 +2,7 @@
 
 Практический **учебный проект** для подготовки к стажировке системного администратора: Linux, Ansible, Nginx, PostgreSQL, systemd, диагностика и GitHub Actions. Проект не является продуктом VK Tech и не подтверждает коммерческий опыт. Он показывает подход к инфраструктуре как к коду и даёт воспроизводимые задания для самостоятельной практики.
 
-**Версия для Ubuntu 26.04:** Ansible core 2.20, Python 3.12–3.14, PostgreSQL 18 и выбор классического sudo до Gathering Facts. Исторический CI для версии 22.04/24.04 успешен; актуальные результаты расширенной матрицы — в [отчёте проверки](docs/validation.md). [Ветка проекта](https://github.com/pbsav/support-portfolio/tree/feat/ansible-linux-lab/ansible-linux-lab) · [черновик PR](https://github.com/pbsav/support-portfolio/pull/1).
+**Проверено в CI 29.11.2026:** все шесть комбинаций Ubuntu 22.04/24.04/26.04 и PostgreSQL прошли успешно. На Ubuntu 26.04 отдельно проверен sudo с настоящим паролем. Ansible core 2.20 поддерживает Python 3.12–3.14; на 26.04 используется PostgreSQL 18. [Отчёт проверки](docs/validation.md) · [CI run](https://github.com/pbsav/support-portfolio/actions/runs/46287746859) · [ветка проекта](https://github.com/pbsav/support-portfolio/tree/feat/ansible-linux-lab/ansible-linux-lab) · [черновик PR](https://github.com/pbsav/support-portfolio/pull/1).
 
 ## Архитектура
 
