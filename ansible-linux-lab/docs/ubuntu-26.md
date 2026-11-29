@@ -20,6 +20,6 @@ bash scripts/test.sh inventories/local/hosts.yml -K
 
 `tasks/become.yml` до Gathering Facts без повышения привилегий ищет `sudo.ws`, затем обычный `sudo` и задаёт `ansible_become_exe` для хоста. Явное значение `ansible_become_exe` в inventory имеет приоритет. На вашей VM путь `/usr/bin/sudo.ws` уже подтверждён. Системный sudo, sudoers и требование пароля роли не изменяют. Вводите свой пароль на `BECOME password`; не сохраняйте пароль в inventory.
 
-CI на Ubuntu 26.04 использует Python 3.14 и дополнительно проверяет парольный sudo через временного пользователя без NOPASSWD. Этот тест запускается только на одноразовом GitHub runner; `tests/sudo-password.sh` не предназначен для пользовательской VM. Проверка реального SSH и запуска на вашем VirtualBox остаётся отдельной.
+CI на Ubuntu 26.04 использует Python 3.14 и дополнительно проверяет парольный sudo через временного пользователя без NOPASSWD. Этот тест запускается только на одноразовом GitHub runner; `tests/sudo-password.sh` не предназначен для пользовательской VM. Результаты более позднего запуска на пользовательской VirtualBox VM оформлены отдельно: [отчёт о практике](practice-report.md).
 
 Источники совместимости: [Ansible support matrix](https://docs.ansible.com/projects/ansible/latest/reference_appendices/release_and_maintenance.html), [PostgreSQL 18 в Ubuntu 26.04](https://packages.ubuntu.com/resolute/postgresql-18).
